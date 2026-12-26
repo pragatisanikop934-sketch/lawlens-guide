@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice Assistant | LawLens</title>
+  <meta name="description" content="Speak in your preferred Indian language to describe a legal issue, listen back, and jump straight to next-step guidance.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="voice">
+
+<div id="site-header"></div>
+
+<main id="main-content">
+
+  <section class="hero hero-compact">
+    <div class="container">
+      <div class="hero-inner">
+        <div class="hero-eyebrow">Accessible Support</div>
+        <h1>Voice Assistant</h1>
+        <p class="hero-lead">Speak in a language you prefer, listen back, and jump straight to next-step guidance.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container-narrow">
+
+      <div class="panel">
+        <div class="form-group">
+          <label for="language" class="field-label">Select language</label>
+          <select id="language">
+            <option value="en-IN">English</option>
+            <option value="hi-IN">Hindi (हिन्दी)</option>
+            <option value="kn-IN">Kannada (ಕನ್ನಡ)</option>
+            <option value="ta-IN">Tamil (தமிழ்)</option>
+            <option value="te-IN">Telugu (తెలుగు)</option>
+            <option value="ml-IN">Malayalam (മലയാളം)</option>
+            <option value="mr-IN">Marathi (मराठी)</option>
+            <option value="bn-IN">Bengali (বাংলা)</option>
+            <option value="ur-IN">Urdu (اردو)</option>
+          </select>
+        </div>
+
+        <div class="form-actions" style="margin-top: 6px; margin-bottom: 10px;">
+          <button type="button" id="startBtn" class="btn btn-primary">Start Speaking</button>
+          <button type="button" id="stopBtn" class="btn btn-outline" disabled>Stop</button>
+        </div>
+
+        <p id="status" class="status-line" aria-live="polite">Click &ldquo;Start Speaking&rdquo; or type below.</p>
+
+        <div class="form-group" style="margin-top: 14px;">
+          <label for="transcript" class="field-label">Your words</label>
+          <textarea id="transcript" placeholder="Your speech will appear here..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="guideBtn" class="btn btn-gold">Get Next Steps</button>
+          <button type="button" id="readBtn" class="btn btn-secondary">Read Aloud</button>
+          <button type="button" id="clearBtn" class="btn btn-outline">Clear</button>
+        </div>
+      </div>
+
+      <div class="note-line info" style="margin-top: 20px;">
+        <strong>Privacy note:</strong> Uses your browser&rsquo;s built-in speech tools (works best in Chrome or Edge). Nothing is recorded or submitted to any authority.
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/app.js"></script>
+<script>
+  (function () {
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const transcript = document.getElementById("transcript");
+    const status = document.getElementById("status");
+    const language = document.getElementById("language");
+    const readBtn = document.getElementById("readBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const guideBtn = document.getElementById("guideBtn");
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onresult = (event) => {
+        let finalText = "";
+        let interimText = "";
+        for (let i = 0; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            finalText += event.results[i][0].transcript + " ";
+          } else {
+            interimText += event.results[i][0].transcript;
+          }
+        }
+        transcript.value = finalText + interimText;
+      };
+
+      recognition.onstart = () => {
+        status.className = "status-line listening";
+        status.innerHTML = '<span class="pulse-dot"></span>Listening...';
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+      };
+
+      recognition.onerror = (event) => {
+        status.className = "status-line";
+        status.textContent = "Speech error (" + event.error + "). Check mic access or type below.";
+      };
+
+      recognition.onend = () => {
+        status.className = "status-line";
+        status.textContent = transcript.value.trim() ? "Stopped. Click 'Get Next Steps'." : "Stopped.";
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+      };
+
+      startBtn.addEventListener("click", () => {
+        recognition.lang = language.value;
+        try { recognition.start(); } catch (err) { status.textContent = "Already listening."; }
+      });
+      stopBtn.addEventListener("click", () => recognition.stop());
+    } else {
+      status.textContent = "Speech recognition is not supported in this browser. Try Chrome or Edge.";
+      startBtn.disabled = true;
+    }
+
+    readBtn.addEventListener("click", () => {
+      if (!transcript.value.trim() || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const speech = new SpeechSynthesisUtterance(transcript.value);
+      speech.lang = language.value;
+      window.speechSynthesis.speak(speech);
+    });
+
+    clearBtn.addEventListener("click", () => {
+      transcript.value = "";
+      status.className = "status-line";
+      status.textContent = "Cleared.";
+      window.speechSynthesis && window.speechSynthesis.cancel();
+    });
+
+    guideBtn.addEventListener("click", () => {
+      const text = transcript.value.trim();
+      if (text) {
+        try {
+          sessionStorage.setItem("lawlensVoiceDraft", JSON.stringify({ text, lang: language.value }));
+        } catch (e) {}
+      }
+      window.location.href = "guidance.html";
+    });
+  })();
+</script>
+</body>
+</html>

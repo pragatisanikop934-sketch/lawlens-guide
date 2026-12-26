@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frequently Asked Questions | LawLens</title>
+  <meta name="description" content="Answers to common questions about legal rights, free legal aid, official government portals, and how LawLens works.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="faq">
+
+<div id="site-header"></div>
+
+<main id="main-content">
+
+  <section class="hero hero-compact">
+    <div class="container">
+      <div class="hero-inner">
+        <div class="hero-eyebrow">Help Center</div>
+        <h1>Frequently Asked Questions</h1>
+        <p class="hero-lead">Simple answers about rights, free legal aid, privacy, and official portals.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container-narrow">
+
+      <div class="toolbar">
+        <div class="search-box" style="max-width: none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="faqSearch" placeholder="Search FAQs..." aria-label="Search FAQs">
+        </div>
+      </div>
+
+      <div class="faq-list" id="faqList">
+        <details class="faq-item" open>
+          <summary>1. What is LawLens?</summary>
+          <div class="faq-answer">A societal legal awareness project that explains rights simply, suggests next steps, and links directly to verified Government of India portals.</div>
+        </details>
+        <details class="faq-item">
+          <summary>2. Does LawLens accept or file complaints?</summary>
+          <div class="faq-answer">No. LawLens does not collect, store, or submit complaints. Always file directly on official government websites listed in our <a href="portals.html">Official Portals</a> directory.</div>
+        </details>
+        <details class="faq-item">
+          <summary>3. Is my personal information safe?</summary>
+          <div class="faq-answer">Yes — we never ask for your name, phone number, email, or Aadhaar. Matching runs inside your browser and nothing is saved.</div>
+        </details>
+        <details class="faq-item">
+          <summary>4. How can I track a complaint I filed?</summary>
+          <div class="faq-answer">Track it directly on the official government portal where you filed it (such as <code>cybercrime.gov.in</code>, <code>consumerhelpline.gov.in</code>, or <code>pgportal.gov.in</code>) using their reference ID.</div>
+        </details>
+        <details class="faq-item">
+          <summary>5. Can I speak instead of typing?</summary>
+          <div class="faq-answer">Yes. Our <a href="voice.html">Voice Assistant</a> supports 9 Indian languages and includes Read Aloud.</div>
+        </details>
+        <details class="faq-item">
+          <summary>6. What is free legal aid?</summary>
+          <div class="faq-answer">Free legal advice, mediation, and representation provided to eligible citizens via NALSA, SLSA, and DLSA under the Legal Services Authorities Act, 1987.</div>
+        </details>
+        <details class="faq-item">
+          <summary>7. Who may qualify for free legal aid?</summary>
+          <div class="faq-answer">Women, children, SC/ST members, persons with disabilities, trafficking victims, persons in custody, and applicants within income limits. Call <strong>15100</strong> to confirm.</div>
+        </details>
+        <details class="faq-item">
+          <summary>8. What should I do in an emergency?</summary>
+          <div class="faq-answer">Call <strong>112</strong> for emergencies, <strong>181</strong> for women in distress, <strong>1098</strong> for children, and <strong>1930</strong> for financial cyber fraud.</div>
+        </details>
+        <details class="faq-item">
+          <summary>9. Does LawLens give professional legal advice?</summary>
+          <div class="faq-answer">No. It offers general awareness only and does not replace a qualified lawyer or legal services authority.</div>
+        </details>
+        <details class="faq-item">
+          <summary>10. How do I find a legal aid lawyer?</summary>
+          <div class="faq-answer">Call <strong>15100</strong>, visit <a href="https://nalsa.gov.in/" target="_blank" rel="noopener noreferrer">nalsa.gov.in</a>, use <a href="https://www.tele-law.in/" target="_blank" rel="noopener noreferrer">Tele-Law</a>, or visit your District Legal Services Authority (DLSA).</div>
+        </details>
+        <details class="faq-item">
+          <summary>11. How do I know a portal is genuinely official?</summary>
+          <div class="faq-answer">Check that the address ends in <code>.gov.in</code> or <code>.nic.in</code> (or verified institutional domains like <code>rbi.org.in</code>, <code>ugc.ac.in</code>, <code>tele-law.in</code>). Never share OTPs with callers.</div>
+        </details>
+        <details class="faq-item">
+          <summary>12. What if I find legal terms confusing?</summary>
+          <div class="faq-answer">Start with <a href="rights.html">Know Your Rights</a> or use the <a href="guidance.html">Legal Situation Guide</a> for plain-language checklists with Read Aloud support.</div>
+        </details>
+      </div>
+
+      <div id="faqEmpty" class="empty-state" hidden style="margin-top: 18px;">
+        No FAQ matched your search.
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/app.js"></script>
+<script>
+  const faqSearch = document.getElementById("faqSearch");
+  const faqItems = Array.from(document.querySelectorAll(".faq-item"));
+  const faqEmpty = document.getElementById("faqEmpty");
+
+  faqSearch.addEventListener("input", () => {
+    const q = faqSearch.value.trim().toLowerCase();
+    let visible = 0;
+    faqItems.forEach((item) => {
+      const match = !q || item.textContent.toLowerCase().includes(q);
+      item.style.display = match ? "" : "none";
+      if (match && q) item.open = true;
+      if (match) visible++;
+    });
+    faqEmpty.hidden = visible > 0;
+  });
+</script>
+</body>
+</html>

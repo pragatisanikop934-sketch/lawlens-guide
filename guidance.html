@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Get Legal Guidance &amp; Next Steps | LawLens</title>
+  <meta name="description" content="Describe your legal situation privately to see relevant rights, practical next steps, evidence checklists, and verified Government of India portals.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="guidance">
+
+<div id="site-header"></div>
+
+<main id="main-content">
+
+  <section class="hero hero-compact">
+    <div class="container">
+      <div class="hero-inner">
+        <div class="hero-eyebrow">Advisory Only &bull; No Complaints Stored</div>
+        <h1>Get Legal Guidance</h1>
+        <p class="hero-lead">Describe your situation to see relevant rights, recommended next steps, and verified Government of India portals.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container-narrow">
+
+      <div class="panel no-print">
+        <form id="guidanceForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="language" class="field-label">Language (Voice &amp; Audio)</label>
+              <select id="language">
+                <option value="en-IN">English</option>
+                <option value="hi-IN">Hindi (हिन्दी)</option>
+                <option value="kn-IN">Kannada (ಕನ್ನಡ)</option>
+                <option value="ta-IN">Tamil (தமிழ்)</option>
+                <option value="te-IN">Telugu (తెలుగు)</option>
+                <option value="ml-IN">Malayalam (മലയാളം)</option>
+                <option value="mr-IN">Marathi (मराठी)</option>
+                <option value="bn-IN">Bengali (বাংলা)</option>
+                <option value="ur-IN">Urdu (اردو)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="topicSelect" class="field-label">Category (optional)</label>
+              <select id="topicSelect">
+                <option value="auto">Auto-detect from description</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="issueInput" class="field-label">Describe your situation</label>
+            <textarea
+              id="issueInput"
+              placeholder="Example: Money was deducted after clicking a fake UPI link. What should I do next?"
+            ></textarea>
+            <p class="field-hint">Private &amp; advisory only — do not enter personal IDs, phone numbers, or OTPs. Nothing is saved or sent anywhere.</p>
+
+            <div class="example-chips" aria-label="Example issues">
+              <button type="button" class="chip" data-example="Someone sent a fake link and money was deducted from my UPI account." data-topic="cybercrime">UPI fraud</button>
+              <button type="button" class="chip" data-example="A school refused admission and my college is holding my degree certificate." data-topic="education">Educational rights</button>
+              <button type="button" class="chip" data-example="Seniors are harassing and bullying me in my college hostel." data-topic="ragging">Ragging</button>
+              <button type="button" class="chip" data-example="I bought a defective phone online and the seller is refusing a refund." data-topic="consumer">Consumer refund</button>
+              <button type="button" class="chip" data-example="My employer has not paid my salary for the last two months." data-topic="employment">Unpaid salary</button>
+              <button type="button" class="chip" data-example="A hospital overcharged us and refused to share medical records." data-topic="medical">Medical issue</button>
+              <button type="button" class="chip" data-example="I faced caste or disability discrimination at an institution." data-topic="discrimination">Discrimination</button>
+              <button type="button" class="chip" data-example="A government office has delayed my application for months." data-topic="rti">RTI / Govt. delay</button>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg">Show Next Steps</button>
+            <button type="button" id="voiceBtn" class="btn btn-secondary">Speak</button>
+            <button type="button" id="clearBtn" class="btn btn-outline">Clear</button>
+          </div>
+
+          <p id="statusLine" class="status-line" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <!-- Guidance Output -->
+      <section id="resultPanel" class="result-panel" hidden aria-live="polite">
+        <div class="result-header">
+          <div>
+            <span id="resultBadge" class="badge">Suggested Guidance</span>
+            <h2 id="resultTitle">Guidance Title</h2>
+          </div>
+          <div class="helpline-actions no-print">
+            <button type="button" id="readAloudBtn" class="btn btn-secondary btn-sm">Read Aloud</button>
+            <button type="button" id="printBtn" class="btn btn-outline btn-sm">Print / PDF</button>
+          </div>
+        </div>
+
+        <div class="result-body">
+          <div id="urgencyBox" class="note-line info">
+            <strong id="urgencyHeading">Note:</strong> <span id="urgencyText"></span>
+          </div>
+
+          <div class="result-block">
+            <h3>Your Rights &amp; Applicable Laws</h3>
+            <p id="rightsText" style="margin: 0;"></p>
+          </div>
+
+          <div class="result-block">
+            <h3>Recommended Next Steps</h3>
+            <ol id="stepsList" class="numbered-steps"></ol>
+          </div>
+
+          <div class="result-block">
+            <h3>Documents to Keep Ready</h3>
+            <ul id="docsList" class="checklist"></ul>
+          </div>
+
+          <div class="result-block">
+            <h3>Official Government Portals</h3>
+            <div id="portalsGrid" class="portal-mini-grid"></div>
+          </div>
+
+          <div class="result-block">
+            <h3>Helpful Helplines</h3>
+            <div id="helplinesWrap" class="helpline-pills"></div>
+          </div>
+
+          <div class="note-line">
+            <strong>Disclaimer:</strong> General legal awareness only — not formal legal advice. LawLens has not saved or forwarded your input. Verify details on the official portal or call NALSA (<strong>15100</strong>).
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </section>
+
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+  (function () {
+    const form = document.getElementById("guidanceForm");
+    const topicSelect = document.getElementById("topicSelect");
+    const languageSelect = document.getElementById("language");
+    const issueInput = document.getElementById("issueInput");
+    const voiceBtn = document.getElementById("voiceBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const statusLine = document.getElementById("statusLine");
+    const resultPanel = document.getElementById("resultPanel");
+    const readAloudBtn = document.getElementById("readAloudBtn");
+    const printBtn = document.getElementById("printBtn");
+
+    const GUIDANCE = window.LAWLENS_GUIDANCE || [];
+    const PORTALS = window.LAWLENS_PORTALS || [];
+    const portalMap = Object.fromEntries(PORTALS.map((p) => [p.id, p]));
+    let currentGuide = null;
+
+    GUIDANCE.forEach((item) => {
+      if (item.id === "general") return;
+      const opt = document.createElement("option");
+      opt.value = item.id;
+      opt.textContent = item.label;
+      topicSelect.appendChild(opt);
+    });
+
+    function detectTopic(text, forcedId) {
+      if (forcedId && forcedId !== "auto") {
+        return GUIDANCE.find((g) => g.id === forcedId) || GUIDANCE.find((g) => g.id === "general");
+      }
+      const lower = (text || "").toLowerCase();
+      let bestMatch = null;
+      let bestScore = 0;
+      GUIDANCE.forEach((g) => {
+        if (!g.keywords || g.keywords.length === 0) return;
+        let score = 0;
+        g.keywords.forEach((kw) => {
+          if (lower.includes(kw)) score += kw.includes(" ") ? 3 : 1;
+        });
+        if (score > bestScore) {
+          bestScore = score;
+          bestMatch = g;
+        }
+      });
+      return bestMatch || GUIDANCE.find((g) => g.id === "general");
+    }
+
+    function renderGuide(guide, isAutoDetected) {
+      currentGuide = guide;
+
+      const badge = document.getElementById("resultBadge");
+      badge.className = "badge";
+      if (guide.urgency === "high") {
+        badge.classList.add("badge-red");
+        badge.textContent = "Time-Sensitive / Urgent";
+      } else if (guide.urgency === "medium") {
+        badge.classList.add("badge-gold");
+        badge.textContent = isAutoDetected ? "Matched Guidance" : "Selected Guidance";
+      } else {
+        badge.textContent = isAutoDetected ? "Matched Guidance" : "Selected Guidance";
+      }
+
+      document.getElementById("resultTitle").textContent = guide.label;
+
+      const urgencyBox = document.getElementById("urgencyBox");
+      urgencyBox.className = "note-line " + (guide.urgency === "high" ? "urgent" : guide.urgency === "medium" ? "" : "info");
+      document.getElementById("urgencyHeading").textContent = guide.urgency === "high" ? "Important:" : "Note:";
+      document.getElementById("urgencyText").textContent = guide.urgencyNote;
+
+      document.getElementById("rightsText").textContent = guide.rights;
+
+      const stepsList = document.getElementById("stepsList");
+      stepsList.replaceChildren();
+      guide.steps.forEach((step, idx) => {
+        const li = document.createElement("li");
+        const num = document.createElement("span");
+        num.className = "num";
+        num.textContent = String(idx + 1);
+        const span = document.createElement("span");
+        span.textContent = step;
+        li.append(num, span);
+        stepsList.appendChild(li);
+      });
+
+      const docsList = document.getElementById("docsList");
+      docsList.replaceChildren();
+      guide.documents.forEach((doc) => {
+        const li = document.createElement("li");
+        const label = document.createElement("label");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        const text = document.createElement("span");
+        text.textContent = doc;
+        label.append(cb, text);
+        li.appendChild(label);
+        docsList.appendChild(li);
+      });
+
+      const portalsGrid = document.getElementById("portalsGrid");
+      portalsGrid.replaceChildren();
+      guide.portals.forEach((pid) => {
+        const p = portalMap[pid];
+        if (!p) return;
+        const card = document.createElement("div");
+        card.className = "portal-mini-card";
+
+        const top = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = p.name;
+        const domain = document.createElement("p");
+        domain.style.color = "var(--navy-700)";
+        domain.style.fontWeight = "600";
+        domain.textContent = p.domain;
+        top.append(title, domain);
+
+        const link = document.createElement("a");
+        link.href = p.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "btn btn-primary btn-sm";
+        link.innerHTML = 'Open Official Site ' + window.LAWLENS_ICONS.external;
+
+        card.append(top, link);
+        portalsGrid.appendChild(card);
+      });
+
+      const helplinesWrap = document.getElementById("helplinesWrap");
+      helplinesWrap.replaceChildren();
+      guide.helplines.forEach((h) => {
+        const a = document.createElement("a");
+        a.href = "tel:" + h.number;
+        a.className = "helpline-pill" + (h.number === "112" ? " urgent" : "");
+        a.innerHTML = `${h.label}: <strong>${h.number}</strong>`;
+        helplinesWrap.appendChild(a);
+      });
+
+      resultPanel.hidden = false;
+      resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      const text = issueInput.value.trim();
+      const selected = topicSelect.value;
+      if (!text && selected === "auto") {
+        statusLine.textContent = "Please describe your issue or select a category.";
+        issueInput.focus();
+        return;
+      }
+      statusLine.textContent = "";
+      renderGuide(detectTopic(text, selected), selected === "auto");
+    });
+
+    document.querySelectorAll(".chip[data-example]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        issueInput.value = chip.dataset.example;
+        topicSelect.value = chip.dataset.topic || "auto";
+        statusLine.textContent = "";
+        renderGuide(detectTopic(issueInput.value, topicSelect.value), false);
+      });
+    });
+
+    clearBtn.addEventListener("click", () => {
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      issueInput.value = "";
+      topicSelect.value = "auto";
+      statusLine.textContent = "";
+      resultPanel.hidden = true;
+      currentGuide = null;
+    });
+
+    voiceBtn.addEventListener("click", () => {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        statusLine.textContent = "Voice input is not supported in this browser. Try Chrome or Edge.";
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = languageSelect.value || "en-IN";
+      recognition.interimResults = false;
+      statusLine.className = "status-line listening";
+      statusLine.innerHTML = '<span class="pulse-dot"></span>Listening...';
+      voiceBtn.disabled = true;
+
+      recognition.onresult = (event) => {
+        const spoken = event.results[0][0].transcript;
+        issueInput.value = issueInput.value ? issueInput.value.trim() + " " + spoken : spoken;
+        statusLine.className = "status-line";
+        statusLine.textContent = "Captured. Click 'Show Next Steps'.";
+      };
+      recognition.onerror = (event) => {
+        statusLine.className = "status-line";
+        statusLine.textContent = "Voice error (" + event.error + "). Please type your issue.";
+      };
+      recognition.onend = () => {
+        voiceBtn.disabled = false;
+        if (statusLine.classList.contains("listening")) {
+          statusLine.className = "status-line";
+          statusLine.textContent = "Stopped listening.";
+        }
+      };
+      try {
+        recognition.start();
+      } catch (err) {
+        voiceBtn.disabled = false;
+        statusLine.className = "status-line";
+        statusLine.textContent = "Could not start microphone.";
+      }
+    });
+
+    readAloudBtn.addEventListener("click", () => {
+      if (!currentGuide || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const speechText = [
+        currentGuide.label + ".",
+        currentGuide.urgencyNote,
+        "Your rights: " + currentGuide.rights,
+        "Next steps: " + currentGuide.steps.map((s, i) => `Step ${i + 1}: ${s}`).join(" ")
+      ].join(" ");
+      const utter = new SpeechSynthesisUtterance(speechText);
+      utter.lang = languageSelect.value || "en-IN";
+      window.speechSynthesis.speak(utter);
+      window.showToast("Reading aloud…");
+    });
+
+    printBtn.addEventListener("click", () => window.print());
+
+    const params = new URLSearchParams(window.location.search);
+    const topicParam = params.get("topic");
+    try {
+      const voiceDraft = sessionStorage.getItem("lawlensVoiceDraft");
+      if (voiceDraft) {
+        const parsed = JSON.parse(voiceDraft);
+        sessionStorage.removeItem("lawlensVoiceDraft");
+        if (parsed.text) issueInput.value = parsed.text;
+        if (parsed.lang) languageSelect.value = parsed.lang;
+        renderGuide(detectTopic(parsed.text || "", "auto"), true);
+        return;
+      }
+    } catch (e) {}
+
+    if (topicParam) {
+      const matched = GUIDANCE.find((g) => g.id === topicParam);
+      if (matched) {
+        topicSelect.value = matched.id;
+        renderGuide(matched, false);
+      }
+    }
+  })();
+</script>
+</body>
+</html>

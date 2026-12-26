@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Official Government Portals | LawLens</title>
+  <meta name="description" content="A verified directory of official Government of India portals for filing complaints, requesting information, and accessing free legal aid.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="portals">
+
+<div id="site-header"></div>
+
+<main id="main-content">
+
+  <section class="hero hero-compact">
+    <div class="container">
+      <div class="hero-inner">
+        <div class="hero-eyebrow">Verified Official Links</div>
+        <h1>Official Government Portals</h1>
+        <p class="hero-lead">File complaints and track status directly on verified Government of India websites below.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+
+      <div class="note-line info" style="margin-bottom: 24px;">
+        <strong>Stay safe:</strong> Always check the address bar for official domains (<code>.gov.in</code>, <code>.nic.in</code>, <code>rbi.org.in</code>, <code>ugc.ac.in</code>, or <code>tele-law.in</code>) before sharing personal details.
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-tabs" id="portalTabs" role="tablist" aria-label="Filter portals by category"></div>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="portalSearch" placeholder="Search portals..." aria-label="Search official portals">
+        </div>
+      </div>
+
+      <div id="portalsGrid" class="grid grid-2"></div>
+      <div id="emptyState" class="empty-state" hidden>
+        <p style="margin-bottom: 12px;">No official portals matched your search.</p>
+        <button type="button" class="btn btn-secondary btn-sm" id="resetSearch">Show All Portals</button>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+  (function () {
+    const portals = window.LAWLENS_PORTALS || [];
+    const tabsWrap = document.getElementById("portalTabs");
+    const grid = document.getElementById("portalsGrid");
+    const searchInput = document.getElementById("portalSearch");
+    const emptyState = document.getElementById("emptyState");
+    const resetBtn = document.getElementById("resetSearch");
+
+    const categories = ["All", ...new Set(portals.map((p) => p.category))];
+    let activeCategory = "All";
+
+    function renderTabs() {
+      tabsWrap.replaceChildren();
+      categories.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-tab" + (cat === activeCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          activeCategory = cat;
+          renderTabs();
+          renderPortals();
+        });
+        tabsWrap.appendChild(btn);
+      });
+    }
+
+    function renderPortals() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = portals.filter((p) => {
+        const catOk = activeCategory === "All" || p.category === activeCategory;
+        const searchOk = !q ||
+          p.name.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q) ||
+          p.authority.toLowerCase().includes(q) ||
+          p.domain.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q);
+        return catOk && searchOk;
+      });
+
+      grid.replaceChildren();
+      emptyState.hidden = filtered.length > 0;
+
+      filtered.forEach((p) => {
+        const card = document.createElement("article");
+        card.className = "card card-hover";
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const tag = document.createElement("span");
+        tag.className = "card-tag";
+        tag.textContent = p.category;
+
+        const title = document.createElement("h3");
+        title.textContent = p.name;
+
+        const desc = document.createElement("p");
+        desc.textContent = p.description;
+
+        const domain = document.createElement("div");
+        domain.className = "portal-domain";
+        domain.style.marginTop = "10px";
+        const hostSpan = document.createElement("span");
+        hostSpan.textContent = p.domain;
+        domain.appendChild(hostSpan);
+        if (p.helpline) {
+          const helpSpan = document.createElement("span");
+          helpSpan.className = "portal-helpline-tag";
+          helpSpan.textContent = "• Helpline: " + p.helpline;
+          domain.appendChild(helpSpan);
+        }
+
+        body.append(tag, title, desc, domain);
+
+        const footer = document.createElement("div");
+        footer.className = "card-footer";
+
+        const openLink = document.createElement("a");
+        openLink.href = p.url;
+        openLink.target = "_blank";
+        openLink.rel = "noopener noreferrer";
+        openLink.className = "btn btn-primary btn-sm";
+        openLink.innerHTML = 'Open Official Site ' + window.LAWLENS_ICONS.external;
+        footer.appendChild(openLink);
+
+        if (p.helpline) {
+          const callLink = document.createElement("a");
+          callLink.href = "tel:" + p.helpline;
+          callLink.className = "btn btn-outline btn-sm";
+          callLink.textContent = "Call " + p.helpline;
+          footer.appendChild(callLink);
+        }
+
+        card.append(body, footer);
+        grid.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener("input", renderPortals);
+    resetBtn.addEventListener("click", () => {
+      activeCategory = "All";
+      searchInput.value = "";
+      renderTabs();
+      renderPortals();
+    });
+
+    renderTabs();
+    renderPortals();
+  })();
+</script>
+</body>
+</html>
